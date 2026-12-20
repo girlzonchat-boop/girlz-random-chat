@@ -22,6 +22,7 @@ export class ChatRoom {
   constructor(state, env) {
     this.state = state;
     this.env = env;
+    this.game = null;
   }
 
   async fetch(request) {
@@ -33,8 +34,10 @@ export class ChatRoom {
 
     server.serializeAttachment({
       id: crypto.randomUUID(),
+      nickname: "مستخدمة",
       status: "idle",
-      partnerId: null
+      partnerId: null,
+      symbol: null
     });
 
     this.send(server, { type: "connected" });
@@ -95,6 +98,16 @@ export class ChatRoom {
     }
 
     if (data.type === "join") {
+      const current = this.info(ws);
+      const nickname = String(data.nickname || "مستخدمة")
+        .trim()
+        .slice(0, 24);
+
+      this.save(ws, {
+        ...current,
+        nickname: nickname || "مستخدمة"
+      });
+
       this.join(ws);
       return;
     }
@@ -104,8 +117,34 @@ export class ChatRoom {
       return;
     }
 
+    if (data.type === "typing") {
+      this.typing(ws, data);
+      return;
+    }
+
+    if (data.type === "xo_move") {
+      this.xoMove(ws, data);
+      return;
+    }
+
+    if (data.type === "xo_reset") {
+      this.xoReset(ws);
+      return;
+    }
+
+    if (data.type === "report") {
+      await this.report(ws, data);
+      return;
+    }
+
     if (data.type === "skip") {
       this.skip(ws);
+      return;
+    }
+
+    if (data.type === "leave") {
+      this.unpair(ws, true);
+      this.send(ws, { type: "left" });
       return;
     }
   }
@@ -137,7 +176,8 @@ export class ChatRoom {
       this.save(ws, {
         ...current,
         status: "waiting",
-        partnerId: null
+        partnerId: null,
+        symbol: null
       });
 
       this.send(ws, {
@@ -153,17 +193,38 @@ export class ChatRoom {
     this.save(ws, {
       ...current,
       status: "matched",
-      partnerId: otherInfo.id
+      partnerId: otherInfo.id,
+      symbol: "X"
     });
 
     this.save(other, {
       ...otherInfo,
       status: "matched",
-      partnerId: current.id
+      partnerId: current.id,
+      symbol: "O"
     });
 
-    this.send(ws, { type: "matched" });
-    this.send(other, { type: "matched" });
+    this.game = {
+      players: [current.id, otherInfo.id],
+      board: ["", "", "", "", "", "", "", "", ""],
+      turn: "X",
+      winner: null,
+      draw: false
+    };
+
+    this.send(ws, {
+      type: "matched",
+      partnerNickname: otherInfo.nickname,
+      mySymbol: "X"
+    });
+
+    this.send(other, {
+      type: "matched",
+      partnerNickname: current.nickname,
+      mySymbol: "O"
+    });
+
+    this.sendGameState();
   }
 
   chatMessage(ws, data) {
@@ -191,7 +252,158 @@ export class ChatRoom {
     this.send(partner, {
       type: "message",
       text,
-      message: text
+      message: text,
+      senderNickname: current.nickname
+    });
+  }
+
+  typing(ws, data) {
+    const current = this.info(ws);
+
+    if (current.status !== "matched" || !current.partnerId) {
+      return;
+    }
+
+    const partner = this.findById(current.partnerId);
+
+    if (!partner) return;
+
+    this.send(partner, {
+      type: "typing",
+      typing: Boolean(data.typing),
+      senderNickname: current.nickname
+    });
+  }
+
+  xoMove(ws, data) {
+    const current = this.info(ws);
+
+    if (
+      current.status !== "matched" ||
+      !this.game ||
+      !this.game.players.includes(current.id)
+    ) {
+      return;
+    }
+
+    const index = Number(data.index);
+    const symbol = current.symbol;
+
+    if (
+      !Number.isInteger(index) ||
+      index < 0 ||
+      index > 8 ||
+      this.game.board[index] !== "" ||
+      this.game.turn !== symbol ||
+      this.game.winner ||
+      this.game.draw
+    ) {
+      return;
+    }
+
+    this.game.board[index] = symbol;
+
+    const lines = [
+      [0, 1, 2],
+      [3, 4, 5],
+      [6, 7, 8],
+      [0, 3, 6],
+      [1, 4, 7],
+      [2, 5, 8],
+      [0, 4, 8],
+      [2, 4, 6]
+    ];
+
+    for (const line of lines) {
+      const [a, b, c] = line;
+
+      if (
+        this.game.board[a] &&
+        this.game.board[a] === this.game.board[b] &&
+        this.game.board[a] === this.game.board[c]
+      ) {
+        this.game.winner = symbol;
+        break;
+      }
+    }
+
+    if (!this.game.winner && this.game.board.every(Boolean)) {
+      this.game.draw = true;
+    }
+
+    if (!this.game.winner && !this.game.draw) {
+      this.game.turn = symbol === "X" ? "O" : "X";
+    }
+
+    this.sendGameState();
+  }
+
+  xoReset(ws) {
+    const current = this.info(ws);
+
+    if (
+      current.status !== "matched" ||
+      !this.game ||
+      !this.game.players.includes(current.id)
+    ) {
+      return;
+    }
+
+    this.game.board = ["", "", "", "", "", "", "", "", ""];
+    this.game.turn = "X";
+    this.game.winner = null;
+    this.game.draw = false;
+
+    this.sendGameState();
+  }
+
+  sendGameState() {
+    if (!this.game) return;
+
+    for (const id of this.game.players) {
+      const player = this.findById(id);
+
+      if (player) {
+        this.send(player, {
+          type: "xo_update",
+          board: this.game.board,
+          turn: this.game.turn,
+          winner: this.game.winner,
+          draw: this.game.draw,
+          mySymbol: this.info(player).symbol
+        });
+      }
+    }
+  }
+
+  async report(ws, data) {
+    const current = this.info(ws);
+
+    if (current.status !== "matched" || !current.partnerId) {
+      return;
+    }
+
+    const partner = this.findById(current.partnerId);
+
+    const reason = String(data.reason || "لم يتم تحديد السبب")
+      .trim()
+      .slice(0, 500);
+
+    const reportId = crypto.randomUUID();
+
+    const record = {
+      id: reportId,
+      reporter: current.nickname,
+      reported: partner ? this.info(partner).nickname : "غير متاحة",
+      reason,
+      createdAt: new Date().toISOString()
+    };
+
+    await this.state.storage.put("report:" + reportId, record);
+
+    this.send(ws, {
+      type: "report_saved",
+      message: "تم حفظ البلاغ، شكرًا لمساعدتك."
     });
   }
 
@@ -212,22 +424,26 @@ export class ChatRoom {
         this.save(partner, {
           ...partnerInfo,
           status: "idle",
-          partnerId: null
+          partnerId: null,
+          symbol: null
         });
 
         if (notifyPartner) {
           this.send(partner, {
             type: "partner_left",
-            message: "انتهت المحادثة"
+            message: "انتهت محادثتكم"
           });
         }
       }
     }
 
+    this.game = null;
+
     this.save(ws, {
       ...current,
       status: "idle",
-      partnerId: null
+      partnerId: null,
+      symbol: null
     });
   }
 
