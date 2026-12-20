@@ -1,3 +1,4 @@
+
 {
   "name": "randomchat",
   "main": "src/newworker.js",
@@ -19,5 +20,17 @@
       "tag": "v1",
       "new_sqlite_classes": ["ChatRoom"]
     }
-  ]
+  ],
+  "observability": {
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1,
+      "invocation_logs": true,
+      "persist": true
+    },
+    "traces": {
+      "enabled": false,
+      "persist": true
+    }
+  }
 }
