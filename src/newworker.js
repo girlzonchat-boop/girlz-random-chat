@@ -143,11 +143,13 @@ export class ChatRoom {
       return;
     }
 
-    const other = this.sockets().find(candidate =>
-      candidate !== ws &&
-      candidate.readyState === 1 &&
-      this.info(candidate).status === "waiting"
-    );
+    const other = this.sockets().find(candidate => {
+      if (candidate === ws || candidate.readyState !== 1) {
+        return false;
+      }
+
+      return this.info(candidate).status === "waiting";
+    });
 
     if (!other) {
       this.save(ws, {
@@ -204,9 +206,7 @@ export class ChatRoom {
 
     if (!partner) return;
 
-    const text = String(
-      data.text || data.message || data.content || ""
-    ).trim();
+    const text = String(data.text || "").trim();
 
     if (!text || text.length > 2000) return;
 
