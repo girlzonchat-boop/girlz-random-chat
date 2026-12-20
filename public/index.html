@@ -3,247 +3,474 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#09070c">
-<title>GIRLZ CHAT</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#09070b">
+<title>GIRLZ CHAT | دردشة البنات</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap');
-
 :root {
-  --pink:#ff3e9d;
-  --pink2:#ff78bd;
-  --bg:#09070c;
-  --panel:#151019;
-  --muted:#a49aa8;
+  --pink:#ff4fa3;
+  --pink2:#ff79bd;
+  --bg:#09070b;
+  --panel:#151018;
+  --muted:#a99daa;
+  --line:#302331;
 }
-*{box-sizing:border-box}
-body{
- margin:0;min-height:100vh;background:
- radial-gradient(ellipse at 50% 0%,#45132e 0%,transparent 48%),
- var(--bg);color:#fff;font-family:'Cairo',Arial,sans-serif;
+* {box-sizing:border-box}
+body {
+  margin:0;
+  min-height:100vh;
+  background:radial-gradient(ellipse at 50% 0%,#35152c 0%,#100b13 45%,#09070b 100%);
+  color:white;
+  font-family:'Cairo',sans-serif;
 }
-button,input{font:inherit}
-button{cursor:pointer}
-nav{
- height:75px;display:flex;align-items:center;justify-content:space-between;
- padding:0 7%;border-bottom:1px solid #ffffff12;
+button,input {font:inherit}
+button {cursor:pointer}
+.hidden {display:none!important}
+header {
+  height:75px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 7%;
+  border-bottom:1px solid #ffffff10;
+  background:#09070bcc;
 }
-.logo{font-size:23px;font-weight:900;letter-spacing:1px}
-.logo span{color:var(--pink)}
-.online{color:#bfb4c2;font-size:12px}
-.dot{display:inline-block;width:8px;height:8px;background:#46e6a0;border-radius:50%;margin-left:7px;box-shadow:0 0 12px #46e6a0}
-main{max-width:1050px;margin:auto;padding:55px 20px}
-.hero{text-align:center;margin-bottom:35px}
-.tag{
- display:inline-block;border:1px solid #ff3e9d55;
- background:#ff3e9d12;color:#ff8bc5;border-radius:30px;
- padding:7px 17px;font-size:12px;margin-bottom:17px
+.logo {
+  font-size:23px;
+  font-weight:900;
+  letter-spacing:1px;
+  color:white;
 }
-h1{font-size:clamp(35px,7vw,65px);line-height:1.25;margin:0;font-weight:900}
-h1 span{color:var(--pink);text-shadow:0 0 35px #ff3e9d55}
-.hero p{color:var(--muted);font-size:15px;margin-top:13px}
-.card{
- max-width:570px;margin:auto;background:linear-gradient(145deg,#1c1420,#100d14);
- border:1px solid #ffffff16;border-radius:25px;padding:24px;
- box-shadow:0 25px 80px #0008,0 0 45px #ff3e9d0b;
+.logo span {color:var(--pink)}
+.online {
+  color:#ff9acb;
+  font-size:12px;
 }
-.status{
- background:#ffffff08;border:1px solid #ffffff10;border-radius:13px;
- padding:12px;text-align:center;color:#d8cbd8;font-size:13px;margin-bottom:17px
+.online i {
+  display:inline-block;
+  width:8px;height:8px;
+  border-radius:50%;
+  background:#48dc9a;
+  margin-left:6px;
 }
-input{
- width:100%;background:#0d0a11;border:1px solid #ffffff1c;
- color:white;border-radius:13px;padding:14px 16px;outline:none;
- margin-bottom:12px;transition:.2s
+main {
+  width:min(100% - 32px,900px);
+  margin: auto;
 }
-input:focus{border-color:var(--pink);box-shadow:0 0 0 3px #ff3e9d18}
-button{border:0;border-radius:13px;font-weight:800;transition:.2s}
-button:active{transform:scale(.97)}
-.start{
- width:100%;padding:15px;color:white;font-size:16px;
- background:linear-gradient(100deg,#ff278c,#ff65b2);
- box-shadow:0 8px 25px #ff3e9d35;margin-bottom:14px
+#home {
+  min-height:calc(100vh - 75px);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:45px 0;
 }
-.start:hover{filter:brightness(1.12)}
-.chat{
- height:300px;overflow-y:auto;background:#0b0910;
- border:1px solid #ffffff10;border-radius:15px;padding:13px;
- margin:12px 0;display:flex;flex-direction:column;gap:9px
+.hero {
+  width:100%;
+  max-width:650px;
+  text-align:center;
 }
-.chat:empty:after{
- content:"رسائلك ستظهر هنا 💗";color:#716875;
- text-align:center;margin:auto;font-size:13px
+.heart {
+  width:86px;height:86px;
+  margin:0 auto 22px;
+  border-radius:27px;
+  display:grid;place-items:center;
+  font-size:39px;
+  background:linear-gradient(145deg,#ff4fa333,#ff4fa308);
+  border:1px solid #ff4fa355;
+  box-shadow:0 0 55px #ff4fa322;
 }
-.msg{
- max-width:85%;align-self:flex-start;background:#28202d;
- padding:10px 14px;border-radius:15px 15px 15px 4px;
- font-size:14px;overflow-wrap:anywhere
+h1 {
+  font-size:clamp(38px,8vw,65px);
+  line-height:1.3;
+  margin:0;
+  font-weight:900;
 }
-.msg.mine{
- align-self:flex-end;background:linear-gradient(120deg,#b92370,#ed4297);
- border-radius:15px 15px 4px 15px
+h1 span {color:var(--pink)}
+.subtitle {
+  color:#c4b5c4;
+  font-size:16px;
+  margin:12px 0 30px;
 }
-.sendrow{display:flex;gap:9px}
-.sendrow input{margin:0;min-width:0}
-.send{background:var(--pink);color:white;padding:0 19px}
-.controls{display:flex;gap:10px;margin-top:12px}
-.control{
- flex:1;background:#ffffff0c;color:#fff;border:1px solid #ffffff1b;
- padding:12px;font-size:13px
+.features {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:12px;
+  margin:30px 0;
 }
-.control:hover{border-color:var(--pink);color:#ff91c8}
-.features{
- display:grid;grid-template-columns:repeat(3,1fr);
- gap:12px;max-width:570px;margin:22px auto 0
+.feature {
+  background:#ffffff08;
+  border:1px solid #ffffff12;
+  border-radius:17px;
+  padding:18px 9px;
 }
-.feature{
- text-align:center;background:#ffffff07;border:1px solid #ffffff10;
- border-radius:15px;padding:15px 7px;color:#c8bdca;font-size:12px
+.feature b {display:block;font-size:23px;margin-bottom:5px}
+.feature span {font-size:12px;color:#c5b5c4}
+.name-input {
+  width:100%;
+  max-width:370px;
+  display:block;
+  margin:0 auto 13px;
+  background:#171019;
+  border:1px solid var(--line);
+  border-radius:13px;
+  padding:15px;
+  color:white;
+  outline:none;
+  text-align:center;
 }
-.feature b{display:block;font-size:21px;margin-bottom:4px}
-footer{text-align:center;color:#716875;font-size:11px;padding:30px 10px}
-@media(max-width:500px){
- main{padding:38px 14px}
- .card{padding:17px}
- nav{padding:0 18px}
- .features{gap:7px}
- .feature{font-size:10px}
- .chat{height:270px}
+.name-input:focus {border-color:var(--pink)}
+.primary {
+  border:0;
+  border-radius:14px;
+  padding:15px 35px;
+  color:white;
+  font-weight:800;
+  font-size:16px;
+  background:linear-gradient(100deg,#ed398d,#ff72b6);
+  box-shadow:0 8px 30px #ff4fa333;
+  transition:.2s;
+}
+.primary:hover {transform:translateY(-2px);filter:brightness(1.1)}
+.note {font-size:11px;color:#847585;margin-top:18px}
+#chat {
+  padding:30px 0 45px;
+  min-height:calc(100vh - 75px);
+}
+.chat-top {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin-bottom:18px;
+}
+.chat-top h2 {font-size:20px;margin:0}
+.status {
+  color:#ff9acb;
+  font-size:12px;
+  background:#ff4fa314;
+  border:1px solid #ff4fa333;
+  border-radius:30px;
+  padding:7px 13px;
+}
+.chat-box {
+  height:min(58vh,520px);
+  min-height:330px;
+  background:#130e16;
+  border:1px solid var(--line);
+  border-radius:20px;
+  padding:18px;
+  overflow-y:auto;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+.empty {
+  margin:auto;
+  text-align:center;
+  color:#b5a5b5;
+  font-size:14px;
+}
+.empty b {display:block;font-size:35px;margin-bottom:10px}
+.msg {
+  max-width:80%;
+  padding:11px 15px;
+  border-radius:16px;
+  font-size:14px;
+  line-height:1.8;
+  overflow-wrap:anywhere;
+}
+.msg.mine {
+  align-self:flex-start;
+  background:linear-gradient(120deg,#a92768,#e74794);
+  border-bottom-left-radius:4px;
+}
+.msg.theirs {
+  align-self:flex-end;
+  background:#29202d;
+  border:1px solid #ffffff10;
+  border-bottom-right-radius:4px;
+}
+.composer {
+  display:flex;
+  gap:9px;
+  margin-top:13px;
+}
+.composer input {
+  min-width:0;
+  flex:1;
+  background:#171019;
+  border:1px solid var(--line);
+  border-radius:13px;
+  padding:13px;
+  color:white;
+  outline:none;
+}
+.composer input:focus {border-color:var(--pink)}
+.send {
+  border:0;
+  border-radius:13px;
+  padding:0 22px;
+  color:white;
+  font-weight:800;
+  background:var(--pink);
+}
+.actions {
+  display:flex;
+  gap:10px;
+  margin-top:12px;
+}
+.secondary {
+  flex:1;
+  padding:12px;
+  border-radius:12px;
+  border:1px solid #ff4fa355;
+  background:#ff4fa311;
+  color:#ff9acb;
+  font-weight:700;
+}
+.stop {
+  flex:1;
+  padding:12px;
+  border-radius:12px;
+  border:1px solid #ffffff20;
+  background:#ffffff08;
+  color:#ddd;
+  font-weight:700;
+}
+footer {
+  text-align:center;
+  color:#746675;
+  font-size:11px;
+  padding:20px;
+}
+@media(max-width:550px) {
+  header {padding:0 18px}
+  .features {gap:7px}
+  .feature {padding:14px 5px}
+  .feature span {font-size:10px}
+  .chat-box {height:58vh}
+  .msg {max-width:90%}
 }
 </style>
 </head>
 <body>
-<nav>
- <div class="logo">GIRLZ <span>CHAT</span></div>
- <div class="online"><i class="dot"></i> دردشة عشوائية</div>
-</nav>
+
+<header>
+  <div class="logo">GIRLZ <span>CHAT</span></div>
+  <div class="online"><i></i> مساحة للدردشة</div>
+</header>
 
 <main>
- <section class="hero">
-  <div class="tag">✦ عالم جديد من المحادثات</div>
-  <h1>قابلي ناس جدد<br><span>كل يوم 💗</span></h1>
-  <p>ابدأي محادثة عشوائية وتعرّفي على أشخاص جدد.</p>
- </section>
+  <!-- صفحة البداية -->
+  <section id="home">
+    <div class="hero">
+      <div class="heart">💗</div>
+      <h1>مساحتكِ <span>الخاصة</span></h1>
+      <p class="subtitle">دردشة عفوية، تعارف جديد، وصداقات جميلة بين البنات.</p>
 
- <section class="card">
-  <div class="status" id="status">♡ أهلاً بك! جاهزة للتعارف؟</div>
+      <div class="features">
+        <div class="feature">
+          <b>💬</b>
+          <span>دردشة مباشرة</span>
+        </div>
+        <div class="feature">
+          <b>🌸</b>
+          <span>تعارف وصداقات</span>
+        </div>
+        <div class="feature">
+          <b>💗</b>
+          <span>كوني على طبيعتك</span>
+        </div>
+      </div>
 
-  <input id="nickname" maxlength="30" placeholder="اكتبي اسمك المستعار">
+      <input id="nickname" class="name-input" maxlength="20"
+        placeholder="اختاري اسمًا مستعارًا (اختياري)">
 
-  <button class="start" id="start">ابدأي المحادثة ✨</button>
+      <button class="primary" id="startBtn">ابدئي المحادثة 💗</button>
 
-  <div class="chat" id="messages"></div>
+      <p class="note">كوني على طبيعتك، وتكلمي براحتك واحترمي خصوصية الطرف الآخر.</p>
+    </div>
+  </section>
 
-  <div class="sendrow">
-   <input id="message" placeholder="اكتبي رسالتك هنا..." maxlength="2000">
-   <button class="send" id="send">إرسال</button>
-  </div>
+  <!-- صفحة المحادثة: مخفية حتى تضغطي ابدئي -->
+  <section id="chat" class="hidden">
+    <div class="chat-top">
+      <h2>💗 محادثتكِ</h2>
+      <div class="status" id="status">جاري الاتصال...</div>
+    </div>
 
-  <div class="controls">
-   <button class="control" id="skip">↻ شخص آخر</button>
-   <button class="control" id="stop">✕ إنهاء المحادثة</button>
-  </div>
- </section>
+    <div class="chat-box" id="messages">
+      <div class="empty" id="emptyState">
+        <b>🌸</b>
+        جاري البحث عن بنت للدردشة معكِ...
+      </div>
+    </div>
 
- <section class="features">
-  <div class="feature"><b>💗</b>تعارف جديد</div>
-  <div class="feature"><b>⚡</b>بسهولة وسرعة</div>
-  <div class="feature"><b>🌸</b>واجهة بسيطة</div>
- </section>
+    <form class="composer" id="messageForm">
+      <input id="messageInput" maxlength="2000"
+        placeholder="اكتبي رسالتكِ هنا..." autocomplete="off" disabled>
+      <button class="send" id="sendBtn" type="submit" disabled>إرسال</button>
+    </form>
+
+    <div class="actions">
+      <button class="secondary" id="skipBtn">ابحثي عن بنت أخرى ↻</button>
+      <button class="stop" id="stopBtn">إنهاء المحادثة</button>
+    </div>
+  </section>
 </main>
 
-<footer>GIRLZ CHAT · كوني على طبيعتك</footer>
+<footer>GIRLZ CHAT · كوني على طبيعتكِ 💗</footer>
 
 <script>
-const statusBox=document.getElementById("status");
-const messages=document.getElementById("messages");
-const nickname=document.getElementById("nickname");
-const message=document.getElementById("message");
-let socket=null;
+const home = document.getElementById('home');
+const chat = document.getElementById('chat');
+const startBtn = document.getElementById('startBtn');
+const stopBtn = document.getElementById('stopBtn');
+const skipBtn = document.getElementById('skipBtn');
+const statusBox = document.getElementById('status');
+const messages = document.getElementById('messages');
+const messageInput = document.getElementById('messageInput');
+const messageForm = document.getElementById('messageForm');
+const sendBtn = document.getElementById('sendBtn');
 
-function addMessage(text,mine=false){
- const div=document.createElement("div");
- div.className="msg"+(mine?" mine":"");
- div.textContent=text;
- messages.appendChild(div);
- messages.scrollTop=messages.scrollHeight;
+let socket = null;
+let matched = false;
+let active = false;
+
+function setStatus(text) {
+  statusBox.textContent = text;
 }
 
-function connect(){
- if(socket) socket.close();
- const protocol=location.protocol==="https:"?"wss:":"ws:";
- socket=new WebSocket(protocol+"//"+location.host+"/ws");
+function showEmpty(text) {
+  messages.innerHTML = '';
+  const box = document.createElement('div');
+  box.className = 'empty';
+  const icon = document.createElement('b');
+  icon.textContent = '🌸';
+  box.append(icon, document.createTextNode(text));
+  messages.appendChild(box);
+}
 
- socket.onopen=()=>{
-  statusBox.textContent="جاري البحث عن شخص...";
-  socket.send(JSON.stringify({
-   type:"join",
-   name:nickname.value.trim()||"ضيفة"
-  }));
- };
+function addMessage(text, mine) {
+  const empty = messages.querySelector('.empty');
+  if (empty) empty.remove();
 
- socket.onmessage=(event)=>{
-  try{
-   const data=JSON.parse(event.data);
-   if(data.type==="matched"){
-    statusBox.textContent="💗 تم العثور على شخص! ابدأي الحديث";
-   }else if(data.type==="waiting"){
-    statusBox.textContent="نبحث لك عن شخص...";
-   }else if(data.type==="message"){
-    addMessage(data.text||"");
-   }else if(data.type==="skip"){
-    statusBox.textContent="جاري البحث عن شخص جديد...";
-   }else{
-    addMessage(data.text||event.data);
-   }
-  }catch(e){addMessage(event.data)}
- };
+  const bubble = document.createElement('div');
+  bubble.className = 'msg ' + (mine ? 'mine' : 'theirs');
+  bubble.textContent = text;
+  messages.appendChild(bubble);
+  messages.scrollTop = messages.scrollHeight;
+}
 
- socket.onerror=()=>{
-  statusBox.textContent="تعذر الاتصال، حاول مرة أخرى";
- };
- socket.onclose=()=>{
-  if(statusBox.textContent!=="انتهت المحادثة"){
-   statusBox.textContent="انقطع الاتصال";
+function setMatched(value) {
+  matched = value;
+  messageInput.disabled = !value;
+  sendBtn.disabled = !value;
+  setStatus(value ? 'أنتِ الآن متصلة 💗' : 'نبحث عن بنت للدردشة...');
+  if (value) messageInput.focus();
+}
+
+function connect() {
+  if (socket && socket.readyState === WebSocket.OPEN) {
+    socket.send(JSON.stringify({type:'join'}));
+    return;
   }
- };
+
+  if (socket && socket.readyState === WebSocket.CONNECTING) return;
+
+  const protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
+  socket = new WebSocket(protocol + '//' + location.host + '/ws');
+
+  socket.onopen = () => {
+    if (!active) {
+      socket.close();
+      return;
+    }
+    setStatus('جاري البحث عن بنت...');
+    socket.send(JSON.stringify({type:'join'}));
+  };
+
+  socket.onmessage = (event) => {
+    let data;
+    try { data = JSON.parse(event.data); } catch { return; }
+
+    if (data.type === 'waiting') {
+      setMatched(false);
+      showEmpty('نبحث عن بنت للدردشة معكِ...');
+    }
+
+    if (data.type === 'matched') {
+      setMatched(true);
+      showEmpty('بدأت محادثتكِ الجديدة، كوني على طبيعتكِ 💗');
+    }
+
+    if (data.type === 'message') {
+      addMessage(String(data.text || ''), false);
+    }
+
+    if (data.type === 'skip') {
+      setMatched(false);
+      showEmpty('انتهت المحادثة، نبحث عن بنت أخرى...');
+      if (active && socket.readyState === WebSocket.OPEN) {
+        socket.send(JSON.stringify({type:'join'}));
+      }
+    }
+  };
+
+  socket.onerror = () => {
+    setStatus('تعذر الاتصال، حاولي مرة أخرى');
+  };
+
+  socket.onclose = () => {
+    if (active) {
+      setMatched(false);
+      setStatus('انقطع الاتصال، أعيدي المحاولة');
+    }
+  };
 }
 
-document.getElementById("start").onclick=()=>{
- messages.innerHTML="";
- connect();
-};
-
-function sendMessage(){
- const text=message.value.trim();
- if(!text)return;
- if(!socket||socket.readyState!==WebSocket.OPEN){
-  statusBox.textContent="ابدأي المحادثة أولاً";
-  return;
- }
- socket.send(JSON.stringify({type:"message",text}));
- addMessage(text,true);
- message.value="";
-}
-document.getElementById("send").onclick=sendMessage;
-message.addEventListener("keydown",e=>{
- if(e.key==="Enter")sendMessage();
+startBtn.addEventListener('click', () => {
+  home.classList.add('hidden');
+  chat.classList.remove('hidden');
+  active = true;
+  showEmpty('نبحث عن بنت للدردشة معكِ...');
+  setStatus('جاري الاتصال...');
+  connect();
 });
 
-document.getElementById("skip").onclick=()=>{
- if(socket&&socket.readyState===WebSocket.OPEN){
-  socket.send(JSON.stringify({type:"skip"}));
-  messages.innerHTML="";
-  statusBox.textContent="جاري البحث عن شخص جديد...";
- }
-};
+messageForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+  const text = messageInput.value.trim();
+  if (!text || !matched || !socket || socket.readyState !== WebSocket.OPEN) return;
 
-document.getElementById("stop").onclick=()=>{
- if(socket)socket.close();
- socket=null;
- messages.innerHTML="";
- statusBox.textContent="انتهت المحادثة 💗";
-};
+  socket.send(JSON.stringify({type:'message', text}));
+  addMessage(text, true);
+  messageInput.value = '';
+  messageInput.focus();
+});
+
+skipBtn.addEventListener('click', () => {
+  if (!active || !socket || socket.readyState !== WebSocket.OPEN) return;
+  setMatched(false);
+  showEmpty('نبحث عن بنت أخرى...');
+  socket.send(JSON.stringify({type:'skip'}));
+  socket.send(JSON.stringify({type:'join'}));
+});
+
+stopBtn.addEventListener('click', () => {
+  active = false;
+  matched = false;
+  if (socket) {
+    socket.close();
+    socket = null;
+  }
+  messageInput.value = '';
+  messageInput.disabled = true;
+  sendBtn.disabled = true;
+  chat.classList.add('hidden');
+  home.classList.remove('hidden');
+});
 </script>
 </body>
 </html>
