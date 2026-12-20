@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Random Chat</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101322;color:white;font-family:Arial,sans-serif;min-height:100vh;display:flex;justify-content:center;align-items:center;padding:18px}
+.app{width:100%;max-width:520px;background:#1b2033;border:1px solid #303852;border-radius:22px;padding:22px;box-shadow:0 15px 50px #0005}
+h1{text-align:center;margin:5px 0 8px;font-size:29px}
+.sub{text-align:center;color:#aab2ca;margin-bottom:24px}
+.status{text-align:center;background:#252d43;padding:12px;border-radius:12px;color:#b8c3df;margin-bottom:15px}
+#messages{height:340px;overflow-y:auto;background:#111727;border-radius:14px;padding:12px;margin-bottom:14px}
+.msg{background:#29334c;padding:10px 13px;border-radius:12px;margin:8px 0;max-width:85%;overflow-wrap:anywhere}
+.mine{background:#5947bd;margin-right:auto}
+input{width:100%;padding:14px;border:1px solid #39435f;border-radius:12px;background:#111727;color:white;font-size:16px;outline:none;margin-bottom:10px}
+button{border:0;border-radius:12px;padding:14px;font-size:16px;font-weight:bold;cursor:pointer}
+.primary{width:100%;background:#765cf5;color:white;margin-bottom:10px}
+.secondary{background:#303a55;color:white;flex:1}
+.send{background:#765cf5;color:white}
+.actions{display:flex;gap:9px}
+.note{text-align:center;color:#8994b0;font-size:12px;margin-top:18px}
+</style>
+</head>
+<body>
+<div class="app">
+<h1>Random Chat</h1>
+<div class="sub">تعرّفي على بنات جدد </div>
+
+<div class="status" id="status">جاهزة للمحادثة</div>
+
+<input id="nickname" placeholder="اكتبي اسمك المستعار">
+
+<button class="primary" id="start">ابدأي المحادثة</button>
+
+<div id="messages"></div>
+
+<div class="actions">
+<input id="message" placeholder="اكتبي رسالتك..." style="margin:0">
+<button class="send" id="send">إرسال</button>
+</div>
+
+<div class="actions" style="margin-top:10px">
+<button class="secondary" id="skip">شخص آخر</button>
+<button class="secondary" id="stop">إنهاء</button>
+</div>
+
+<div class="note">كوني على طبيعتك</div>
+</div>
+
+<script>
+const statusBox=document.getElementById("status");
+const messages=document.getElementById("messages");
+const nickname=document.getElementById("nickname");
+const message=document.getElementById("message");
+let socket=null;
+
+function addMessage(text,mine=false){
+  const div=document.createElement("div");
+  div.className="msg"+(mine?" mine":"");
+  div.textContent=text;
+  messages.appendChild(div);
+  messages.scrollTop=messages.scrollHeight;
+}
+
+function connect(){
+  if(socket) socket.close();
+  const protocol=location.protocol==="https:"?"wss:":"ws:";
+  socket=new WebSocket(protocol+"//"+location.host+"/ws");
+
+  socket.onopen=()=>{
+    statusBox.textContent="تم الاتصال، جاري البحث عن شخص...";
+    socket.send(JSON.stringify({type:"join",name:nickname.value.trim()||"ضيف"}));
+  };
+
+  socket.onmessage=(event)=>{
+    try{
+      const data=JSON.parse(event.data);
+      if(data.type==="matched") statusBox.textContent="تم العثور على شخص! ابدأي الدردشة";
+      else if(data.type==="waiting") statusBox.textContent="بانتظار شخص آخر...";
+      else if(data.type==="message") addMessage(data.text||"");
+      else if(data.type==="skip") statusBox.textContent="جاري البحث عن شخص جديد...";
+      else addMessage(data.text||event.data);
+    }catch(e){addMessage(event.data)}
+  };
+
+  socket.onerror=()=>statusBox.textContent="تعذر الاتصال";
+  socket.onclose=()=>statusBox.textContent="انقطع الاتصال";
+}
+
+document.getElementById("start").onclick=()=>{
+  messages.innerHTML="";
+  connect();
+};
+
+document.getElementById("send").onclick=()=>{
+  const text=message.value.trim();
+  if(!text)return;
+  if(!socket||socket.readyState!==WebSocket.OPEN){
+    statusBox.textContent="اتصل أولاً";
+    return;
+  }
+  socket.send(JSON.stringify({type:"message",text}));
+  addMessage(text,true);
+  message.value="";
+};
+
+message.addEventListener("keydown",e=>{
+  if(e.key==="Enter")document.getElementById("send").click();
+});
+
+document.getElementById("skip").onclick=()=>{
+  if(socket&&socket.readyState===WebSocket.OPEN){
+    socket.send(JSON.stringify({type:"skip"}));
+    messages.innerHTML="";
+    statusBox.textContent="جاري البحث عن شخص جديد...";
+  }
+};
+
+document.getElementById("stop").onclick=()=>{
+  if(socket)socket.close();
+  messages.innerHTML="";
+  statusBox.textContent="انتهت المحادثة";
+};
+</script>
+</body>
+</html>
