@@ -9,7 +9,6 @@ export default {
 
       const id = env.MATCHMAKER.idFromName("main-room");
       const room = env.MATCHMAKER.get(id);
-
       return room.fetch(request);
     }
 
@@ -58,7 +57,7 @@ export class ChatRoom {
 
   send(ws, data) {
     try {
-      if (ws.readyState === 1) {
+      if (ws && ws.readyState === 1) {
         ws.send(JSON.stringify(data));
       }
     } catch {}
@@ -69,9 +68,9 @@ export class ChatRoom {
   }
 
   findById(id) {
-    return this.sockets().find(ws => {
-      return ws.readyState === 1 && this.info(ws).id === id;
-    });
+    return this.sockets().find(ws =>
+      ws.readyState === 1 && this.info(ws).id === id
+    );
   }
 
   broadcastOnline() {
@@ -80,10 +79,7 @@ export class ChatRoom {
     ).length;
 
     for (const ws of this.sockets()) {
-      this.send(ws, {
-        type: "online",
-        count
-      });
+      this.send(ws, { type: "online", count });
     }
   }
 
@@ -96,64 +92,65 @@ export class ChatRoom {
       return;
     }
 
-    if (data.type === "join") {
-      const current = this.info(ws);
-      const nickname = String(data.nickname || "مستخدمة")
-        .trim()
-        .slice(0, 24);
+    switch (data.type) {
+      case "join": {
+        const current = this.info(ws);
+        const nickname = String(data.nickname || "مستخدمة")
+          .trim()
+          .slice(0, 24);
 
-      this.save(ws, {
-        ...current,
-        nickname: nickname || "مستخدمة"
-      });
+        this.save(ws, {
+          ...current,
+          nickname: nickname || "مستخدمة"
+        });
 
-      this.join(ws);
-      return;
-    }
+        this.join(ws);
+        break;
+      }
 
-    if (data.type === "message") {
-      this.chatMessage(ws, data);
-      return;
-    }
+      case "message":
+        this.chatMessage(ws, data);
+        break;
 
-    if (data.type === "typing") {
-      this.typing(ws, data);
-      return;
-    }
+      case "message_read":
+        this.messageRead(ws, data);
+        break;
 
-    if (data.type === "xo_move") {
-      this.xoMove(ws, data);
-      return;
-    }
+      case "typing":
+        this.typing(ws, data);
+        break;
 
-    if (data.type === "xo_reset") {
-      this.xoReset(ws);
-      return;
-    }
+      case "xo_open":
+        this.openGame(ws);
+        break;
 
-    if (data.type === "report") {
-      await this.report(ws, data);
-      return;
-    }
+      case "xo_move":
+        this.xoMove(ws, data);
+        break;
 
-    if (data.type === "skip") {
-      this.skip(ws);
-      return;
-    }
+      case "xo_reset":
+        this.xoReset(ws);
+        break;
 
-    if (data.type === "leave") {
-      this.unpair(ws, true);
-      this.send(ws, { type: "left" });
-      return;
+      case "report":
+        await this.report(ws, data);
+        break;
+
+      case "skip":
+        this.skip(ws);
+        break;
+
+      case "leave":
+        this.unpair(ws, true);
+        this.send(ws, { type: "left" });
+        break;
     }
   }
 
   join(ws) {
     const current = this.info(ws);
 
-    if (current.status === "matched") {
-      return;
-    }
+    if (current.status === "matched") return;
 
     if (current.status === "waiting") {
       this.send(ws, {
@@ -183,7 +180,6 @@ export class ChatRoom {
         type: "waiting",
         message: "جاري البحث عن بنت..."
       });
-
       return;
     }
 
@@ -208,7 +204,8 @@ export class ChatRoom {
       board: ["", "", "", "", "", "", "", "", ""],
       turn: "X",
       winner: null,
-      draw: false
+      draw: false,
+      opened: false
     };
 
     this.send(ws, {
@@ -222,48 +219,67 @@ export class ChatRoom {
       partnerNickname: current.nickname,
       mySymbol: "O"
     });
+  }
 
-    this.sendGameState();
+  getPartner(ws) {
+    const current = this.info(ws);
+
+    if (current.status !== "matched" || !current.partnerId) {
+      return null;
+    }
+
+    return this.findById(current.partnerId);
   }
 
   chatMessage(ws, data) {
     const current = this.info(ws);
+    const partner = this.getPartner(ws);
 
-    if (current.status !== "matched" || !current.partnerId) {
-      return;
-    }
-
-    const partner = this.findById(current.partnerId);
-
-    if (!partner) {
-      this.unpair(ws, true);
-      return;
-    }
+    if (!partner) return;
 
     const text = String(
       data.text || data.message || data.content || ""
     ).trim();
 
-    if (!text || text.length > 2000) {
-      return;
-    }
+    if (!text || text.length > 2000) return;
+
+    const messageId = String(data.messageId || crypto.randomUUID());
 
     this.send(partner, {
       type: "message",
+      messageId,
       text,
       message: text,
       senderNickname: current.nickname
+    });
+
+    this.send(ws, {
+      type: "message_sent",
+      messageId,
+      status: "sent"
+    });
+
+    this.send(ws, {
+      type: "message_delivered",
+      messageId,
+      status: "delivered"
+    });
+  }
+
+  messageRead(ws, data) {
+    const partner = this.getPartner(ws);
+    if (!partner || !data.messageId) return;
+
+    this.send(partner, {
+      type: "message_read",
+      messageId: String(data.messageId),
+      status: "read"
     });
   }
 
   typing(ws, data) {
     const current = this.info(ws);
-
-    if (current.status !== "matched" || !current.partnerId) {
-      return;
-    }
-
-    const partner = this.findById(current.partnerId);
+    const partner = this.getPartner(ws);
 
     if (!partner) return;
 
@@ -274,12 +290,37 @@ export class ChatRoom {
     });
   }
 
+  openGame(ws) {
+    const current = this.info(ws);
+    const partner = this.getPartner(ws);
+
+    if (!partner || !this.game) return;
+
+    if (!this.game.players.includes(current.id)) return;
+
+    this.game.opened = true;
+
+    for (const id of this.game.players) {
+      const player = this.findById(id);
+
+      if (player) {
+        this.send(player, {
+          type: "xo_open",
+          message: "بدأ اللعب! حظًا ممتعًا."
+        });
+      }
+    }
+
+    this.sendGameState();
+  }
+
   xoMove(ws, data) {
     const current = this.info(ws);
 
     if (
       current.status !== "matched" ||
       !this.game ||
+      !this.game.opened ||
       !this.game.players.includes(current.id)
     ) {
       return;
@@ -313,9 +354,7 @@ export class ChatRoom {
       [2, 4, 6]
     ];
 
-    for (const line of lines) {
-      const [a, b, c] = line;
-
+    for (const [a, b, c] of lines) {
       if (
         this.game.board[a] &&
         this.game.board[a] === this.game.board[b] &&
@@ -377,12 +416,9 @@ export class ChatRoom {
 
   async report(ws, data) {
     const current = this.info(ws);
+    const partner = this.getPartner(ws);
 
-    if (current.status !== "matched" || !current.partnerId) {
-      return;
-    }
-
-    const partner = this.findById(current.partnerId);
+    if (!partner) return;
 
     const reason = String(data.reason || "لم يتم تحديد السبب")
       .trim()
@@ -390,15 +426,13 @@ export class ChatRoom {
 
     const reportId = crypto.randomUUID();
 
-    const record = {
+    await this.state.storage.put("report:" + reportId, {
       id: reportId,
       reporter: current.nickname,
-      reported: partner ? this.info(partner).nickname : "غير متاحة",
+      reported: this.info(partner).nickname,
       reason,
       createdAt: new Date().toISOString()
-    };
-
-    await this.state.storage.put("report:" + reportId, record);
+    });
 
     this.send(ws, {
       type: "report_saved",
