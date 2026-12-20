@@ -9,14 +9,16 @@ export default {
       }
 
       const id = env.MATCHMAKER.idFromName("main-room");
-      return env.MATCHMAKER.get(id).fetch(request);
+      const room = env.MATCHMAKER.get(id);
+
+      return room.fetch(request);
     }
 
     return env.ASSETS.fetch(request);
   }
 };
 
-export class Matchmaker {
+export class ChatRoom {
   constructor(state, env) {
     this.state = state;
     this.env = env;
