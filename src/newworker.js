@@ -9,16 +9,10 @@ export default {
       }
 
       const id = env.MATCHMAKER.idFromName("main-room");
-      const room = env.MATCHMAKER.get(id);
-
-      return room.fetch(request);
+      return env.MATCHMAKER.get(id).fetch(request);
     }
 
-    if (env.ASSETS) {
-      return env.ASSETS.fetch(request);
-    }
-
-    return new Response("GIRLZ CHAT is running 💗");
+    return env.ASSETS.fetch(request);
   }
 };
 
@@ -36,14 +30,12 @@ export class Matchmaker {
     this.state.acceptWebSocket(server);
 
     server.serializeAttachment({
+      id: crypto.randomUUID(),
       status: "idle",
-      partner: null
+      partnerId: null
     });
 
-    this.send(server, {
-      type: "connected"
-    });
-
+    this.send(server, { type: "connected" });
     this.broadcastOnline();
 
     return new Response(null, {
@@ -52,15 +44,12 @@ export class Matchmaker {
     });
   }
 
-  getInfo(ws) {
-    return ws.deserializeAttachment() || {
-      status: "idle",
-      partner: null
-    };
+  info(ws) {
+    return ws.deserializeAttachment() || {};
   }
 
-  setInfo(ws, info) {
-    ws.serializeAttachment(info);
+  save(ws, data) {
+    ws.serializeAttachment(data);
   }
 
   send(ws, data) {
@@ -68,21 +57,25 @@ export class Matchmaker {
       if (ws.readyState === 1) {
         ws.send(JSON.stringify(data));
       }
-    } catch (error) {
-      // Connection already closed
-    }
+    } catch {}
   }
 
-  getSockets() {
+  sockets() {
     return this.state.getWebSockets();
   }
 
+  findById(id) {
+    return this.sockets().find(ws => {
+      return ws.readyState === 1 && this.info(ws).id === id;
+    });
+  }
+
   broadcastOnline() {
-    const count = this.getSockets().filter(
+    const count = this.sockets().filter(
       ws => ws.readyState === 1
     ).length;
 
-    for (const ws of this.getSockets()) {
+    for (const ws of this.sockets()) {
       this.send(ws, {
         type: "online",
         count
@@ -96,112 +89,102 @@ export class Matchmaker {
     try {
       data = JSON.parse(message);
     } catch {
-      this.send(ws, {
-        type: "error",
-        message: "رسالة غير صالحة"
-      });
       return;
     }
 
     if (data.type === "join") {
-      await this.joinChat(ws);
+      this.join(ws);
       return;
     }
 
     if (data.type === "message") {
-      this.sendMessage(ws, data);
+      this.chatMessage(ws, data);
       return;
     }
 
     if (data.type === "skip") {
-      await this.skipChat(ws);
+      this.skip(ws);
       return;
-    }
-
-    if (data.type === "game_join") {
-      this.send(ws, {
-        type: "game_error",
-        message: "نظام اللعبة يحتاج تفعيله في نسخة السيرفر."
-      });
     }
   }
 
-  async joinChat(ws) {
-    const current = this.getInfo(ws);
+  join(ws) {
+    const current = this.info(ws);
 
     if (current.status === "matched") {
+      return;
+    }
+
+    if (current.status === "waiting") {
       this.send(ws, {
-        type: "matched"
+        type: "waiting",
+        message: "جاري البحث عن بنت..."
       });
       return;
     }
 
-    for (const other of this.getSockets()) {
-      if (other === ws || other.readyState !== 1) continue;
-
-      const info = this.getInfo(other);
-
-      if (info.status !== "waiting") continue;
-
-      this.setInfo(ws, {
-        status: "matched",
-        partner: null
-      });
-
-      this.setInfo(other, {
-        status: "matched",
-        partner: null
-      });
-
-      this.send(ws, {
-        type: "matched"
-      });
-
-      this.send(other, {
-        type: "matched"
-      });
-
-      return;
-    }
-
-    this.setInfo(ws, {
-      status: "waiting",
-      partner: null
-    });
-
-    this.send(ws, {
-      type: "waiting",
-      message: "جاري البحث عن بنت..."
-    });
-  }
-
-  sendMessage(ws, data) {
-    const info = this.getInfo(ws);
-
-    if (info.status !== "matched") {
-      return;
-    }
-
-    const sockets = this.getSockets();
-
-    const partner = sockets.find(other => {
-      if (other === ws || other.readyState !== 1) {
+    const other = this.sockets().find(candidate => {
+      if (candidate === ws || candidate.readyState !== 1) {
         return false;
       }
 
-      return this.getInfo(other).status === "matched";
+      return this.info(candidate).status === "waiting";
     });
 
-    if (!partner) {
-      this.send(ws, {
-        type: "partner_left"
+    if (!other) {
+      this.save(ws, {
+        ...current,
+        status: "waiting",
+        partnerId: null
       });
+
+      this.send(ws, {
+        type: "waiting",
+        message: "جاري البحث عن بنت..."
+      });
+
       return;
     }
 
-    const text = String(data.text || data.message || "").trim();
+    const otherInfo = this.info(other);
 
-    if (!text || text.length > 2000) return;
+    this.save(ws, {
+      ...current,
+      status: "matched",
+      partnerId: otherInfo.id
+    });
+
+    this.save(other, {
+      ...otherInfo,
+      status: "matched",
+      partnerId: current.id
+    });
+
+    this.send(ws, { type: "matched" });
+    this.send(other, { type: "matched" });
+  }
+
+  chatMessage(ws, data) {
+    const current = this.info(ws);
+
+    if (current.status !== "matched" || !current.partnerId) {
+      return;
+    }
+
+    const partner = this.findById(current.partnerId);
+
+    if (!partner) {
+      this.unpair(ws, true);
+      return;
+    }
+
+    const text = String(
+      data.text || data.message || data.content || ""
+    ).trim();
+
+    if (!text || text.length > 2000) {
+      return;
+    }
 
     this.send(partner, {
       type: "message",
@@ -210,68 +193,49 @@ export class Matchmaker {
     });
   }
 
-  async skipChat(ws) {
-    const info = this.getInfo(ws);
+  skip(ws) {
+    this.unpair(ws, true);
+    this.join(ws);
+  }
 
-    this.setInfo(ws, {
-      status: "idle",
-      partner: null
-    });
+  unpair(ws, notifyPartner) {
+    const current = this.info(ws);
 
-    for (const other of this.getSockets()) {
-      if (other === ws || other.readyState !== 1) continue;
+    if (current.partnerId) {
+      const partner = this.findById(current.partnerId);
 
-      const otherInfo = this.getInfo(other);
+      if (partner) {
+        const partnerInfo = this.info(partner);
 
-      if (otherInfo.status === "matched") {
-        this.setInfo(other, {
+        this.save(partner, {
+          ...partnerInfo,
           status: "idle",
-          partner: null
+          partnerId: null
         });
 
-        this.send(other, {
-          type: "partner_left"
-        });
-
-        break;
-      }
-    }
-
-    await this.joinChat(ws);
-  }
-
-  async webSocketClose(ws) {
-    await this.removeConnection(ws);
-  }
-
-  async webSocketError(ws) {
-    await this.removeConnection(ws);
-  }
-
-  async removeConnection(ws) {
-    const info = this.getInfo(ws);
-
-    if (info.status === "matched") {
-      for (const other of this.getSockets()) {
-        if (other === ws || other.readyState !== 1) continue;
-
-        const otherInfo = this.getInfo(other);
-
-        if (otherInfo.status === "matched") {
-          this.setInfo(other, {
-            status: "idle",
-            partner: null
+        if (notifyPartner) {
+          this.send(partner, {
+            type: "partner_left",
+            message: "انتهت المحادثة"
           });
-
-          this.send(other, {
-            type: "partner_left"
-          });
-
-          break;
         }
       }
     }
 
+    this.save(ws, {
+      ...current,
+      status: "idle",
+      partnerId: null
+    });
+  }
+
+  async webSocketClose(ws) {
+    this.unpair(ws, true);
+    this.broadcastOnline();
+  }
+
+  async webSocketError(ws) {
+    this.unpair(ws, true);
     this.broadcastOnline();
   }
 }
